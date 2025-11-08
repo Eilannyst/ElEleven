@@ -1,38 +1,24 @@
- 1. Jelaskan apa itu widget tree pada Flutter dan bagaimana hubungan parent-child (induk-anak) bekerja antar widget.
-    > Widget tree adalah pohon struktur tampilan aplikasi Flutter.Semua yang kita lihat di layar (teks, tombol, gambar, layout, dsb) merupakan widget yang tersusun, seperti pohon. Hubungan widget induk (parent) yang punya anak (child) contohnya adalah :
+1. Jelaskan perbedaan antara Navigator.push() dan Navigator.pushReplacement() pada Flutter. Dalam kasus apa sebaiknya masing-masing digunakan pada aplikasi Football Shop kamu?
+> Navigator.push() : halaman sebelumnya masih ada di tumpukan (stack) dan bisa balik lagi pakai tombol back.
+Sedangkan Navigator.pushReplacement() : halaman sebelumnya dihapus dari stack dan kita tidak bisa balik lagi pakai back button.
 
-    Scaffold(                       --> Parent
-    body: Center(                   --> Child Scaffold
-        child: Text("Halo!"),       --> Child Center
-    ),
-    )
+> Di aplikasi ElEleven Football Shop, saya menggunakan Navigator.push() untuk pindah ke halaman tambah produk agar nanti setelah isi form, user bisa balik lagi ke beranda.
+Jika mau langsung ganti halaman setelah login (tanpa bisa balik ke login screen), baru cocok pakai Navigator.pushReplacement().
 
- 2. Sebutkan semua widget yang kamu gunakan dalam proyek ini dan jelaskan fungsinya.
-> MaterialApp → inisialisasi aplikasi Flutter (ngatur tema, route, dll)
-> Scaffold → kerangka dasar halaman (ada appbar, body, floating button)
-> AppBar → bagian header di atas layar
-> Text → menampilkan tulisan
-> Column / Row → menyusun widget secara vertikal atau horizontal
-> Container → kotak serbaguna, bisa diatur warna, margin, padding, dll
-> ElevatedButton → tombol yang bisa diklik
-> Image → menampilkan gambar
-> ListView → menampilkan list panjang yang bisa discroll
+2. Bagaimana kamu memanfaatkan hierarchy widget seperti Scaffold, AppBar, dan Drawer untuk membangun struktur halaman yang konsisten di seluruh aplikasi?
+> Di Flutter, Scaffold seperti kerangka utama halaman, saya meletakkan AppBar di atas, Drawer di samping, dan body buat isi konten utama.
+Dengan menggunakan struktur ini, semua halaman di Football Shop memiliki gaya dan layout yang konsisten, tidak perlu nyusun ulang dari nol tiap kali bikin screen baru.
+Contohnya: halaman utama dan halaman form produk dua-duanya pakai Scaffold dan AppBar agar tetap kelihatan satu “brand” yang sama, plus Drawer supaya user bisa navigasi ke menu lain dengan mudah.
 
- 3. Apa fungsi dari widget MaterialApp? Jelaskan mengapa widget ini sering digunakan sebagai widget root.
-    > MaterialApp  adalah pembungkus utama (root) aplikasi Flutter berbasis Material Design.
-    Material App mengatur:
-    1. tema warna,
-    2. route (navigasi antar halaman),
-    3. title aplikasi,
-    4. home page.
+3. Dalam konteks desain antarmuka, apa kelebihan menggunakan layout widget seperti Padding, SingleChildScrollView, dan ListView saat menampilkan elemen-elemen form? Berikan contoh penggunaannya dari aplikasi kamu.
+> Padding, SingleChildScrollView, dan ListView sangat membantu dalam pembuatan tampilan form yang rapi, fleksibel, dan bisa di-scroll waktu form-nya panjang.
 
-    Oleh karena itu, Material App sering dipakai di root agar seluruh tampilan mengikuti gaya Material Design dari Google.
+   > Padding membuat jarak antar elemen jadi sesuai, tidak dempet-dempetan.
+   > SingleChildScrollView penting banget di halaman form tambah produk agar semua input tetap bisa di-scroll ke atas saat user membuka keyboard atau menggunakan handphone.
+   > ListView bisa dipakai untuk menampilkan banyak item produk dengan layout yang efisien.
 
- 4. Jelaskan perbedaan antara StatelessWidget dan StatefulWidget. Kapan kamu memilih salah satunya?
- > StatelessWidget adalah widget yang statis, tidak bisa berubah setelah dibuat. Misalnya, teks judul atau ikon yang hanya tampil dan tidak ada interaksi. Sedangkan StatefulWidget itu kebalikannya, dia bisa berubah-ubah karena punya state. Contohnya, tombol counter yang angkanya naik tiap diklik atau checkbox yang bisa dicentang. StatelessWidget digunakan jika tampilannya memang tidak perlu update, tetapi jika butuh perubahan data atau interaksi user yang membuat tampilan berubah, pakai StatefulWidget.
+> Contohnya di aplikasi ElEleven, di halaman form sudah saya bungkus semua TextFormField dalam SingleChildScrollView agar tidak overflow saat mengisi data produk.
 
- 5. Apa itu BuildContext dan mengapa penting di Flutter? Bagaimana penggunaannya di metode build?
- > BuildContext ini seperti alamat atau lokasi widget di pohon widget Flutter. BuildContext memungkinakan akses widget lain yang ada di atasnya, misalnya mau ambil tema aplikasi, navigasi ke halaman lain, atau akses data dari InheritedWidget. Di method build, context ini otomatis dikasih sebagai parameter dan bisa langsung pakai buat hal-hal kayak Theme.of(context) atau Navigator.of(context). Tanpa context, akan ada kesulitan komunikasi antar widget.
- 
- 6. Jelaskan konsep "hot reload" di Flutter dan bagaimana bedanya dengan "hot restart".
- > Hot reload adalah fitur di Flutter yang membantu melihat perubahan kode langsung tanpa kehilangan state aplikasi yang lagi jalan. Misalnya, ketika sedang isi form dan mengubah warna tombol di kode, maka cukup hot reload dan warnanya langsung berubah tanpa data form hilang. Sedangkan hot restart itu lebih ekstrem, dia restart ulang aplikasi dari awal dan semua state hilang, tapi tetep lebih cepat dari build ulang full aplikasi. Hot restart biasanya dipake jika mengubah sesuatu yang fundamental, seperti inisialisasi di main() atau ubah dependensi.
+4. Bagaimana kamu menyesuaikan warna tema agar aplikasi Football Shop memiliki identitas visual yang konsisten dengan brand toko?
+> Saya menyesuaikan warna tema di ThemeData (di file main.dart), seperti warna hijau atau biru yang identik sama lapangan dan jersey.
+Selain itu, tombol-tombol utama juga saya beri warna khas (biru untuk semua produk, hijau untuk produk saya, merah untuk tambah produk) supaya tetap serasi dan dapat dibedakan, tetapi punya fungsi visual yang jelas.
