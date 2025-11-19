@@ -1,6 +1,8 @@
+import 'package:eleleven/screens/myproduct_list.dart';
+import 'package:eleleven/screens/product_entry_list.dart';
 import 'package:flutter/material.dart';
 import 'package:eleleven/widgets/left_drawer.dart';
-import 'package:eleleven/screens/product_form.dart';
+import 'package:eleleven/screens/productlist_form.dart';
 
 class MyHomePage extends StatelessWidget {
   MyHomePage({super.key});
@@ -8,6 +10,13 @@ class MyHomePage extends StatelessWidget {
   final String nama = "Elizabeth Meilanny S";
   final String npm = "2406433522";
   final String kelas = "B";
+
+  final List<ItemHomepage> items = [
+    ItemHomepage("Semua Produk", Icons.store),
+    ItemHomepage("Produk Saya", Icons.person),
+    ItemHomepage("Tambah Produk", Icons.add_box),
+    ItemHomepage("Logout", Icons.logout),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +36,6 @@ class MyHomePage extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            // Bagian Info Mahasiswa
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -36,70 +44,21 @@ class MyHomePage extends StatelessWidget {
                 InfoCard(title: 'Kelas', content: kelas),
               ],
             ),
+
             const SizedBox(height: 16.0),
             const Text(
               'Selamat datang di ElEleven Football Shop!',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.0),
             ),
             const SizedBox(height: 16.0),
-
-            // 🔹 Ubah dari Column ke GridView agar ukurannya sama seperti ProductCard
             Expanded(
               child: GridView.count(
                 crossAxisCount: 3,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                children: [
-                  // Tombol 1 - Semua Produk (Biru)
-                  _buildGridButton(
-                    context,
-                    icon: Icons.store,
-                    label: "Semua Produk",
-                    color: Colors.blue,
-                    onTap: () {
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          const SnackBar(
-                            content: Text("Menampilkan semua produk..."),
-                          ),
-                        );
-                    },
-                  ),
-
-                  // Tombol 2 - Produk Saya (Hijau)
-                  _buildGridButton(
-                    context,
-                    icon: Icons.person,
-                    label: "Produk Saya",
-                    color: Colors.green,
-                    onTap: () {
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          const SnackBar(
-                            content: Text("Menampilkan produk kamu..."),
-                          ),
-                        );
-                    },
-                  ),
-
-                  // Tombol 3 - Tambah Produk (Merah)
-                  _buildGridButton(
-                    context,
-                    icon: Icons.add_box,
-                    label: "Tambah Produk",
-                    color: Colors.red,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const ProductFormPage(),
-                        ),
-                      );
-                    },
-                  ),
-                ],
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                children: items.map((item) {
+                  return ItemCard(item);
+                }).toList(),
               ),
             ),
           ],
@@ -107,36 +66,63 @@ class MyHomePage extends StatelessWidget {
       ),
     );
   }
+}
 
-  // 🔸 Widget helper agar tombol grid seragam seperti ProductCard
-  Widget _buildGridButton(
-    BuildContext context, {
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      color: color,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 3,
+class ItemHomepage {
+  final String name;
+  final IconData icon;
+
+  ItemHomepage(this.name, this.icon);
+}
+
+class ItemCard extends StatelessWidget {
+  final ItemHomepage item;
+
+  const ItemCard(this.item, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFF8E8EE),   // 🎀 PASTEL PINK
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: Colors.white, size: 40),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14),
-              ),
-            ],
+        onTap: () {
+          if (item.name == "Semua Produk") {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const ProductEntryListPage()),
+            );
+          } else if (item.name == "Produk Saya") {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const MyproductList()),
+            );
+          } else if (item.name == "Tambah Produk") {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const ProductFormPage()),
+            );
+          }
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(item.icon, color: Colors.black87, size: 32),
+                const SizedBox(height: 8),
+                Text(
+                  item.name,
+                  style: const TextStyle(
+                    color: Colors.black87,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
+                )
+              ],
+            ),
           ),
         ),
       ),
@@ -144,7 +130,7 @@ class MyHomePage extends StatelessWidget {
   }
 }
 
-// Widget InfoCard untuk biodata di atas
+
 class InfoCard extends StatelessWidget {
   final String title;
   final String content;

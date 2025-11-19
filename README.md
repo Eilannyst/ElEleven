@@ -1,24 +1,24 @@
-1. Jelaskan perbedaan antara Navigator.push() dan Navigator.pushReplacement() pada Flutter. Dalam kasus apa sebaiknya masing-masing digunakan pada aplikasi Football Shop kamu?
-> Navigator.push() : halaman sebelumnya masih ada di tumpukan (stack) dan bisa balik lagi pakai tombol back.
-Sedangkan Navigator.pushReplacement() : halaman sebelumnya dihapus dari stack dan kita tidak bisa balik lagi pakai back button.
+1. Jelaskan mengapa kita perlu membuat model Dart saat mengambil/mengirim data JSON? Apa konsekuensinya jika langsung memetakan Map<String, dynamic> tanpa model (terkait validasi tipe, null-safety, maintainability)?
+> Model = kontrak, karena menjamin tipe data, mengurus fromJson/toJson, dan membuat kode bersih. Kalau hanya menggunakan Map<String, dynamic> langsung akan merepotkan karena setiap kali pakai data harus cek apakah key ada, apakah nilainya int/ String/ null, dan hal tsb membuat UI penuh if/tryParse yang mengganggu. Selain itu, sulit utk maintain jika backend berubah, perlu untuk mengupdate banyak tempat. Dengan model, semua parsing dan fallback ada di satu tempat, mudah untuk di-test, dan null-safety lebih terjaga karena bisa tandain field required atau nullable jelas.
 
-> Di aplikasi ElEleven Football Shop, saya menggunakan Navigator.push() untuk pindah ke halaman tambah produk agar nanti setelah isi form, user bisa balik lagi ke beranda.
-Jika mau langsung ganti halaman setelah login (tanpa bisa balik ke login screen), baru cocok pakai Navigator.pushReplacement().
+2. Apa fungsi package http dan CookieRequest dalam tugas ini? Jelaskan perbedaan peran http vs CookieRequest.
+> http itu tool dasar untuk mengirim request biasa, seperti GET/POST tanpa mengurus login state. Cocok buat fetch data publik.
+Sementara CookieRequest sudah dibungkus supaya bisa otomatis menyimpan cookie dari Django (sessionID) jadi status login tetap kejaga. Jadi, setiap request berikutnya langsung bawa cookie login tanpa perlu kita atur manual. 
 
-2. Bagaimana kamu memanfaatkan hierarchy widget seperti Scaffold, AppBar, dan Drawer untuk membangun struktur halaman yang konsisten di seluruh aplikasi?
-> Di Flutter, Scaffold seperti kerangka utama halaman, saya meletakkan AppBar di atas, Drawer di samping, dan body buat isi konten utama.
-Dengan menggunakan struktur ini, semua halaman di Football Shop memiliki gaya dan layout yang konsisten, tidak perlu nyusun ulang dari nol tiap kali bikin screen baru.
-Contohnya: halaman utama dan halaman form produk dua-duanya pakai Scaffold dan AppBar agar tetap kelihatan satu “brand” yang sama, plus Drawer supaya user bisa navigasi ke menu lain dengan mudah.
+3. Jelaskan mengapa instance CookieRequest perlu untuk dibagikan ke semua komponen di aplikasi Flutter!
+> Karena CookieRequest menyimpan cookie login-nya di satu instance. Kalau tiap page bikin instance baru, session-nya hilang dan Django akan menganggap user belum login. Dengan satu instance yang dishare lewat Provider, semua page punya akses status login, bisa ngirim request terautentikasi, dan app jadi konsisten.
 
-3. Dalam konteks desain antarmuka, apa kelebihan menggunakan layout widget seperti Padding, SingleChildScrollView, dan ListView saat menampilkan elemen-elemen form? Berikan contoh penggunaannya dari aplikasi kamu.
-> Padding, SingleChildScrollView, dan ListView sangat membantu dalam pembuatan tampilan form yang rapi, fleksibel, dan bisa di-scroll waktu form-nya panjang.
+4. Jelaskan konfigurasi konektivitas yang diperlukan agar Flutter dapat berkomunikasi dengan Django. Mengapa kita perlu menambahkan 10.0.2.2 pada ALLOWED_HOSTS, mengaktifkan CORS dan pengaturan SameSite/cookie, dan menambahkan izin akses internet di Android? Apa yang akan terjadi jika konfigurasi tersebut tidak dilakukan dengan benar?
+> Agar Flutter bisa berkomunikasi dg Django, Django harus mengizinkan host emulator. Emulator Android menggunakan alamat khusus 10.0.2.2 agar nyambung ke komputer host, jadi alamat itu wajib dimasukin ke ALLOWED_HOSTS.
+> CORS harus diaktifkan karena Flutter dianggap “origin lain”, jadi Django butuh whitelist origin tersebut. Cookie login juga harus diatur (SameSite=None, Secure=True) supaya cookie bisa dikirim dari request luar browser. Di Android juga wajib aktifin permission internet di manifest. Jika salah satu konfigurasi miss, request bisa gagal 403, cookie tidak terkirim, atau bahkan tidak bisa connect sama sekali.
 
-   > Padding membuat jarak antar elemen jadi sesuai, tidak dempet-dempetan.
-   > SingleChildScrollView penting banget di halaman form tambah produk agar semua input tetap bisa di-scroll ke atas saat user membuka keyboard atau menggunakan handphone.
-   > ListView bisa dipakai untuk menampilkan banyak item produk dengan layout yang efisien.
+5. Jelaskan mekanisme pengiriman data mulai dari input hingga dapat ditampilkan pada Flutter.
+> User mengisi form → Flutter mengumpulkan datanya → dikirim via POST ke Django (pakai CookieRequest jika butuh login, atau http kalau publik) → Django proses dan simpan ke database → Django mengembalikan respons JSON → Flutter terima JSON → di-convert ke model Dart → ditampilin di UI. 
 
-> Contohnya di aplikasi ElEleven, di halaman form sudah saya bungkus semua TextFormField dalam SingleChildScrollView agar tidak overflow saat mengisi data produk.
+6. Jelaskan mekanisme autentikasi dari login, register, hingga logout. Mulai dari input data akun pada Flutter ke Django hingga selesainya proses autentikasi oleh Django dan tampilnya menu pada Flutter.
+> Register: Flutter kirim data form → Django cek validasi → jika valid, buat user baru → Flutter dapet respons sukses.
+> Login: Flutter kirim username/password via CookieRequest → Django verifikasi → Django kasih sessionID lewat cookie → CookieRequest nyimpen cookie itu → semua request berikutnya otomatis authenticated.
+> Logout: Flutter kirim request logout → Django hapus session → CookieRequest hapus cookie juga → UI Flutter balik ke halaman login. Jadi state login dijaga lewat cookie, bukan token.
 
-4. Bagaimana kamu menyesuaikan warna tema agar aplikasi Football Shop memiliki identitas visual yang konsisten dengan brand toko?
-> Saya menyesuaikan warna tema di ThemeData (di file main.dart), seperti warna hijau atau biru yang identik sama lapangan dan jersey.
-Selain itu, tombol-tombol utama juga saya beri warna khas (biru untuk semua produk, hijau untuk produk saya, merah untuk tambah produk) supaya tetap serasi dan dapat dibedakan, tetapi punya fungsi visual yang jelas.
+7. Jelaskan bagaimana cara kamu mengimplementasikan checklist di atas secara step-by-step! (bukan hanya sekadar mengikuti tutorial).
+> Saya mulai dengan mengecek terlebih dahulu apakah Django yang dideploy sudah bisa diakses atau belum, jika belum, Flutter tidak akan bisa sinkron. Setelah itu, saya membuat register di Flutter, baru membuat login dan menyambungkannya ke Django dengan CookieRequest. Ketika login jalan, saya membuat model Dart sesuai field item di Django agar parsing data rapi. Lalu, saya membuat halaman list item yang menarik data dari endpoint JSON, dan halaman detail yang muncul ketika card ditekan. Terakhir, saya menambah filter supaya yang muncul hanya item milik user yang login, memanfaatkan session dari CookieRequest. 
